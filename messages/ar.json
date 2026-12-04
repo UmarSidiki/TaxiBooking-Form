@@ -229,7 +229,12 @@
     "deposit-rest-cash": "الباقي نقدًا للسائق",
     "deposit-credited-to-quote": "يُخصم من العرض النهائي",
     "pay-deposit-online": "ادفع الدفعة المقدمة عبر الإنترنت",
-    "online-payment-not-configured": "الدفع عبر الإنترنت غير مهيأ. تواصل مع المشغّل."
+    "online-payment-not-configured": "الدفع عبر الإنترنت غير مهيأ. تواصل مع المشغّل.",
+    "appointment-payment-preference": "كيف تريد الدفع؟",
+    "appointment-pay-by-link": "الدفع عبر الإنترنت بواسطة رابط آمن",
+    "appointment-pay-by-link-hint": "سنرسل لك رابط دفع آمنًا عبر البريد الإلكتروني بعد تأكيد التوفر.",
+    "appointment-pay-cash": "الدفع نقدًا للسائق",
+    "appointment-pay-cash-hint": "ادفع للسائق مباشرة في يوم الرحلة."
   },
   "booking-failed-data-message": "فشل الحجز: {0}",
   "embeddable": {
@@ -547,7 +552,10 @@
       "BalanceDue": "الرصيد المستحق",
       "RefundableDeposit": "دفعة مقدمة قابلة للاسترداد",
       "OnlineDepositPaid": "تم دفع الدفعة المقدمة عبر الإنترنت",
-      "deposit-refund-on-decline": "ستُسترد الدفعة المقدمة عبر الإنترنت البالغة {amount} تلقائيًا عند الرفض أو الإلغاء."
+      "deposit-refund-on-decline": "ستُسترد الدفعة المقدمة عبر الإنترنت البالغة {amount} تلقائيًا عند الرفض أو الإلغاء.",
+      "customer-payment-preference": "العميل يفضّل",
+      "payment-preference-cash": "نقدًا",
+      "payment-preference-link": "رابط الدفع"
     },
     "Home": {
       "failed-to-fetch-dashboard-stats": "فشل جلب إحصائيات لوحة التحكم",
@@ -2394,7 +2402,11 @@
     "seconds": "ثوانٍ",
     "request-received-title": "تم استلام الطلب",
     "request-received-body": "نعمل بالمواعيد. سنؤكد التوفر ونرسل لك الخطوات التالية. هذا ليس تأكيد حجز بعد.",
-    "contact-operator": "تواصل مع المشغّل إذا احتجت لتغيير هذه الرحلة."
+    "contact-operator": "تواصل مع المشغّل إذا احتجت لتغيير هذه الرحلة.",
+    "request-email-title": "تحقق من بريدك الوارد",
+    "request-email-body": "أرسلنا لك بريدًا إلكترونيًا لتأكيد استلام طلب الموعد. سنتواصل معك بالخطوات التالية.",
+    "pay-by-link": "رابط الدفع",
+    "pay-cash": "نقدًا للسائق"
   },
   "Driver": {
     "failed-to-fetch-drivers": "فشل جلب السائقين",
@@ -3393,7 +3405,14 @@
     "payment_status_pay_on_pickup": "الدفع عند الالتقاط",
     "map_links": "روابط الخريطة",
     "open_in_maps": "فتح في الخرائط",
-    "navigate": "الاتجاهات"
+    "navigate": "الاتجاهات",
+    "payment_method_cash": "نقدًا",
+    "payment_method_card": "بطاقة",
+    "payment_method_online": "دفع عبر الإنترنت",
+    "payment_method_bank_transfer": "تحويل بنكي",
+    "payment_method_link": "رابط الدفع",
+    "payment_method_unpaid": "قيد التأكيد",
+    "status_awaiting_payment": "بانتظار الدفع"
   },
   "RideStatus": {
     "title": "الرحلة {tripId}",

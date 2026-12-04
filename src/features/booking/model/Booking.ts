@@ -48,6 +48,8 @@ export interface IBooking extends Document {
   marketingWhatsappOptIn?: boolean;
   locale?: string;
   paymentMethod?: string;
+  /** Appointment request: the method the customer chose when submitting. */
+  paymentPreference?: "cash" | "link";
   paymentStatus: "pending" | "completed" | "failed" | "refunded";
   stripePaymentIntentId?: string;
   multisafepayOrderId?: string;
@@ -188,6 +190,7 @@ const BookingSchema: Schema = new Schema({
   marketingWhatsappOptIn: { type: Boolean, default: false },
   locale: { type: String },
   paymentMethod: { type: String, default: "stripe" },
+  paymentPreference: { type: String, enum: ["cash", "link"] },
   paymentStatus: {
     type: String,
     enum: ["pending", "completed", "failed", "refunded"],

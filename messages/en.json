@@ -229,7 +229,12 @@
     "deposit-rest-cash": "Rest, in cash to the driver",
     "deposit-credited-to-quote": "Credited toward the final quote",
     "pay-deposit-online": "Pay deposit online",
-    "online-payment-not-configured": "Online payment is not configured. Contact the operator."
+    "online-payment-not-configured": "Online payment is not configured. Contact the operator.",
+    "appointment-payment-preference": "How would you like to pay?",
+    "appointment-pay-by-link": "Pay online via a secure link",
+    "appointment-pay-by-link-hint": "We email you a secure payment link after we confirm availability.",
+    "appointment-pay-cash": "Pay cash to the driver",
+    "appointment-pay-cash-hint": "Pay the driver directly when the ride takes place."
   },
   "booking-failed-data-message": "Booking failed: {0}",
   "embeddable": {
@@ -547,7 +552,10 @@
       "col-actions": "Actions",
       "RefundableDeposit": "Refundable deposit",
       "OnlineDepositPaid": "Online deposit paid",
-      "deposit-refund-on-decline": "The online deposit of {amount} will be refunded automatically if you decline or cancel."
+      "deposit-refund-on-decline": "The online deposit of {amount} will be refunded automatically if you decline or cancel.",
+      "customer-payment-preference": "Customer prefers",
+      "payment-preference-cash": "Cash",
+      "payment-preference-link": "Payment link"
     },
     "Home": {
       "failed-to-fetch-dashboard-stats": "Failed to fetch dashboard stats",
@@ -2394,7 +2402,11 @@
     "seconds": "seconds",
     "request-received-title": "Request received",
     "request-received-body": "We work by appointment. We will confirm availability and email you next steps. This is not a booking confirmation yet.",
-    "contact-operator": "Contact the operator if you need to change this ride."
+    "contact-operator": "Contact the operator if you need to change this ride.",
+    "request-email-title": "Check your inbox",
+    "request-email-body": "We have emailed you to confirm that your appointment request was received. We will contact you with the next steps.",
+    "pay-by-link": "Payment link",
+    "pay-cash": "Cash to the driver"
   },
   "Driver": {
     "failed-to-fetch-drivers": "Failed to fetch drivers",
@@ -3393,7 +3405,14 @@
     "payment_status_pay_on_pickup": "Pay on pickup",
     "map_links": "Map links",
     "open_in_maps": "Open in Maps",
-    "navigate": "Navigate"
+    "navigate": "Navigate",
+    "payment_method_cash": "Cash",
+    "payment_method_card": "Card",
+    "payment_method_online": "Online payment",
+    "payment_method_bank_transfer": "Bank transfer",
+    "payment_method_link": "Payment link",
+    "payment_method_unpaid": "To be confirmed",
+    "status_awaiting_payment": "Awaiting payment"
   },
   "RideStatus": {
     "title": "Trip {tripId}",

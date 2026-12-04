@@ -17,6 +17,7 @@ import { CurrencyProvider } from "@/shared/context/currency-context";
 import { GeoProvider } from "@/features/geo/context/geo-context";
 import { getThemeSettings } from "@/features/settings/lib/theme-settings";
 import type { ThemeSettings } from "@/features/settings/lib/theme-settings";
+import { logoVersion } from "@/features/settings/lib/logo-version";
 import { resolvePublicUrl } from "@/features/settings/lib/public-url";
 
 const geistSans = Geist({
@@ -49,7 +50,8 @@ export async function generateMetadata(): Promise<Metadata> {
   const brandName = theme.companyName?.trim() ?? "";
   const logoUrl = theme.companyLogoUrl?.trim() ?? "";
   const siteName = brandName;
-  const logoPath = logoUrl || "/logo.png";
+  const iconHref = `/icon?v=${logoVersion(logoUrl)}`;
+  const ogImage = logoUrl ? iconHref : "/icon.png";
 
   return {
     metadataBase: base ? new URL(base) : undefined,
@@ -59,9 +61,9 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     description: siteDescription,
     icons: {
-      icon: "/icon",
-      shortcut: "/icon",
-      apple: "/icon",
+      icon: iconHref,
+      shortcut: iconHref,
+      apple: iconHref,
     },
     openGraph: {
       title: siteName,
@@ -70,9 +72,7 @@ export async function generateMetadata(): Promise<Metadata> {
       siteName,
       images: [
         {
-          url: logoPath,
-          width: 512,
-          height: 512,
+          url: ogImage,
           alt: `${siteName} logo`,
         },
       ],
@@ -82,7 +82,7 @@ export async function generateMetadata(): Promise<Metadata> {
       card: "summary_large_image",
       title: siteName,
       description: siteDescription,
-      images: [logoPath],
+      images: [ogImage],
     },
   };
 }

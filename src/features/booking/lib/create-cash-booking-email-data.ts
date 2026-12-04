@@ -9,7 +9,8 @@ export async function createCashBookingEmailData(
   tripId: string,
   totalAmount: number,
   baseUrl?: string,
-  bookingId?: string
+  bookingId?: string,
+  options?: { paymentMethod?: string }
 ) {
   const currency = await getSettingsCurrency();
   const currencySymbol = getCurrencySymbol(currency);
@@ -48,7 +49,8 @@ export async function createCashBookingEmailData(
     taxAmount: formData.taxAmount,
     taxPercentage: formData.taxPercentage,
     taxIncluded: formData.taxIncluded,
-    paymentMethod: formData.paymentMethod ?? "cash",
+    paymentMethod:
+      options?.paymentMethod ?? formData.paymentMethod ?? "cash",
     paymentStatus: "pending",
     baseUrl,
   };

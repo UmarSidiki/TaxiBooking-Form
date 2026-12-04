@@ -16,7 +16,7 @@ type OfflineBookingOptions = {
   setErrors: Dispatch<SetStateAction<FormErrors>>;
   t: ReturnType<typeof useTranslations>;
   locale: string;
-  settings: Partial<ISetting> | null | undefined;
+  settings: (Partial<ISetting> & { hasMultisafepayApiKey?: boolean }) | null | undefined;
   router: AppRouterInstance;
   resetForm: () => void;
   setIsLoading: (loading: boolean) => void;
@@ -24,6 +24,7 @@ type OfflineBookingOptions = {
   paymentSettings: ISetting | null;
   isSubmittingRef: MutableRefObject<boolean>;
   draftId: string;
+  selectedPaymentMethod: string;
 };
 
 export function useStep3OfflineBooking({
@@ -39,9 +40,15 @@ export function useStep3OfflineBooking({
   paymentSettings,
   isSubmittingRef,
   draftId,
+  selectedPaymentMethod,
 }: OfflineBookingOptions) {
-  const goToThankYou = async (tripId: string | undefined, method: string) => {
+  const goToThankYou = async (
+    tripId: string | undefined,
+    method: string,
+    preference?: "cash" | "link",
+  ) => {
     const query = new URLSearchParams({ method, draftId });
+    if (preference) query.set("pref", preference);
     if (tripId) query.set("tripId", tripId);
     const target = resolvePostBookingRedirect(
       settings,
@@ -52,7 +59,11 @@ export function useStep3OfflineBooking({
     clearDraftId();
   };
 
-  const postBooking = (paymentMethod: "cash" | "bank_transfer", request: "booking" | "request") =>
+  const postBooking = (
+    paymentMethod: "cash" | "bank_transfer",
+    request: "booking" | "request",
+    preference?: "cash" | "link",
+  ) =>
     fetch("/api/booking", {
       method: "POST",
       headers: {
@@ -65,6 +76,8 @@ export function useStep3OfflineBooking({
         childSeats: Number(formData.childSeats) || 0,
         babySeats: Number(formData.babySeats) || 0,
         paymentMethod: request === "booking" ? paymentMethod : undefined,
+        paymentPreference:
+          request === "request" ? preference ?? "link" : undefined,
         paymentStatus: "pending",
         locale,
       }),
@@ -168,13 +181,19 @@ export function useStep3OfflineBooking({
     if (isSubmittingRef.current) return;
     if (!validateStep3Contact(formData, t, setErrors)) return;
 
+    const onlineReady = Boolean(
+      settings?.stripePublishableKey || settings?.hasMultisafepayApiKey
+    );
+    const preference: "cash" | "link" =
+      selectedPaymentMethod === "cash" || !onlineReady ? "cash" : "link";
+
     isSubmittingRef.current = true;
     setIsLoading(true);
     try {
-      const response = await postBooking("cash", "request");
+      const response = await postBooking("cash", "request", preference);
       const data = await response.json();
       if (response.ok) {
-        await goToThankYou(data.tripId, "request");
+        await goToThankYou(data.tripId, "request", preference);
       } else {
         setPaymentError(
           apiErrorMessage(

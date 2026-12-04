@@ -13,6 +13,7 @@ import { Button } from "@/shared/ui/button";
 import { Inbox } from "lucide-react";
 import { RideStatusBadge } from "@/features/rides/ui/ride-status-badge";
 import { RidePaymentStatusBadge } from "@/features/rides/ui/ride-payment-status-badge";
+import { appointmentPaymentPreferenceLabel } from "@/features/rides/lib/appointment-payment-preference-label";
 import type { IBooking } from "@/features/booking/model";
 import type { IDriver } from "@/features/drivers/model";
 import type { IPartner } from "@/features/partners/model";
@@ -201,6 +202,13 @@ export function AdminRideCard({
         <div role="cell" className="flex flex-col items-start gap-1">
           <RideStatusBadge booking={booking} />
           <RidePaymentStatusBadge status={booking.paymentStatus ?? "pending"} />
+          {(booking.status === "requested" ||
+            booking.status === "awaiting_payment") &&
+          booking.paymentPreference ? (
+            <span className="text-[11px] text-[color:var(--ink2)]">
+              {appointmentPaymentPreferenceLabel(booking.paymentPreference, t)}
+            </span>
+          ) : null}
         </div>
         <div role="cell">
           {isRequest ? (
@@ -256,6 +264,17 @@ export function AdminRideCard({
         {booking.status === "requested" ||
         booking.status === "awaiting_payment" ? (
           <div className="flex flex-col gap-2 border-t border-border/60 pt-3">
+            {booking.paymentPreference ? (
+              <p className="text-xs text-muted-foreground">
+                {t("Dashboard.Rides.customer-payment-preference")}:{" "}
+                <span className="font-semibold text-foreground">
+                  {appointmentPaymentPreferenceLabel(
+                    booking.paymentPreference,
+                    t
+                  )}
+                </span>
+              </p>
+            ) : null}
             {booking.status === "awaiting_payment" ? (
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="inline-flex items-center rounded-full bg-accent px-2.5 py-1 text-xs font-medium text-accent-foreground">

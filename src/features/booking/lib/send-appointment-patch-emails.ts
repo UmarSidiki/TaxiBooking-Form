@@ -51,7 +51,12 @@ export async function sendAppointmentPatchEmails(input: {
     }
     const locale = bookingMailLocale(booking.locale);
     const payUrl = `${base}/${locale}/pay/${encodeURIComponent(paymentToken)}`;
-    const sent = await sendQuoteEmail({ ...emailData, payUrl });
+    const sent = await sendQuoteEmail({
+      ...emailData,
+      paymentMethod: "link",
+      paymentStatus: "pending",
+      payUrl,
+    });
     if (!sent) {
       return {
         ok: false,

@@ -21,12 +21,22 @@ export function Step3AppointmentRequestPanel({
     quoteReady,
     multisafepayReady,
     handleAppointmentDepositMultisafepay,
+    selectedPaymentMethod,
+    setSelectedPaymentMethod,
+    stripeConfig,
   } = props;
 
   const appointmentDepositRequired =
     depositConfig.appointment.enabled &&
     depositConfig.appointment.percent > 0 &&
     chargeAmount > 0;
+
+  const linkAvailable = stripeConfig.enabled || multisafepayReady;
+  const selectedPreference = linkAvailable
+    ? selectedPaymentMethod === "cash"
+      ? "cash"
+      : "link"
+    : "cash";
 
   if (appointmentDepositRequired) {
     return (
@@ -61,6 +71,41 @@ export function Step3AppointmentRequestPanel({
           {totalPrice.toFixed(2)}
         </span>
       </p>
+      <p className="text-sm font-medium">
+        {t("Step3.appointment-payment-preference")}
+      </p>
+      <div
+        className="pay-list"
+        role="radiogroup"
+        aria-label={t("Step3.appointment-payment-preference")}
+      >
+        {linkAvailable ? (
+          <button
+            type="button"
+            role="radio"
+            aria-checked={selectedPreference === "link"}
+            onClick={() => setSelectedPaymentMethod("link")}
+          >
+            <span className="dot" aria-hidden="true" />
+            <span className="t">
+              <b>{t("Step3.appointment-pay-by-link")}</b>
+              <small>{t("Step3.appointment-pay-by-link-hint")}</small>
+            </span>
+          </button>
+        ) : null}
+        <button
+          type="button"
+          role="radio"
+          aria-checked={selectedPreference === "cash"}
+          onClick={() => setSelectedPaymentMethod("cash")}
+        >
+          <span className="dot" aria-hidden="true" />
+          <span className="t">
+            <b>{t("Step3.appointment-pay-cash")}</b>
+            <small>{t("Step3.appointment-pay-cash-hint")}</small>
+          </span>
+        </button>
+      </div>
       <Button
         type="button"
         className="min-h-11 w-full"

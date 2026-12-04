@@ -37,7 +37,7 @@ export default function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!api|trpc|_next|_vercel|.*\\..*).*)",
+    "/((?!api|trpc|_next|_vercel|icon(?:/|$)|.*\\..*).*)",
     "/api/booking",
     "/api/quote",
     "/api/account/:path*",

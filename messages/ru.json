@@ -229,7 +229,12 @@
     "deposit-rest-cash": "Остаток — наличными водителю",
     "deposit-credited-to-quote": "Засчитывается в итоговый расчёт",
     "pay-deposit-online": "Оплатить депозит онлайн",
-    "online-payment-not-configured": "Онлайн-оплата не настроена. Свяжитесь с оператором."
+    "online-payment-not-configured": "Онлайн-оплата не настроена. Свяжитесь с оператором.",
+    "appointment-payment-preference": "Как вы хотите оплатить?",
+    "appointment-pay-by-link": "Оплатить онлайн по защищённой ссылке",
+    "appointment-pay-by-link-hint": "После подтверждения доступности мы отправим вам защищённую ссылку для оплаты по электронной почте.",
+    "appointment-pay-cash": "Оплатить наличными водителю",
+    "appointment-pay-cash-hint": "Оплатите водителю напрямую в день поездки."
   },
   "booking-failed-data-message": "Бронирование не удалось: {0}",
   "embeddable": {
@@ -547,7 +552,10 @@
       "BalanceDue": "Остаток к оплате",
       "RefundableDeposit": "Возвращаемый депозит",
       "OnlineDepositPaid": "Онлайн-депозит оплачен",
-      "deposit-refund-on-decline": "Онлайн-депозит {amount} будет автоматически возвращён при отказе или отмене."
+      "deposit-refund-on-decline": "Онлайн-депозит {amount} будет автоматически возвращён при отказе или отмене.",
+      "customer-payment-preference": "Клиент предпочитает",
+      "payment-preference-cash": "Наличные",
+      "payment-preference-link": "Ссылка для оплаты"
     },
     "Home": {
       "failed-to-fetch-dashboard-stats": "Не удалось получить статистику дашборда",
@@ -2394,7 +2402,11 @@
     "seconds": "секунд",
     "request-received-title": "Запрос получен",
     "request-received-body": "Мы работаем по записи. Подтвердим доступность и напишем о следующих шагах. Это ещё не подтверждение бронирования.",
-    "contact-operator": "Свяжитесь с оператором, если нужно изменить поездку."
+    "contact-operator": "Свяжитесь с оператором, если нужно изменить поездку.",
+    "request-email-title": "Проверьте почту",
+    "request-email-body": "Мы отправили вам письмо, подтверждающее получение заявки на встречу. Мы свяжемся с вами и сообщим дальнейшие шаги.",
+    "pay-by-link": "Ссылка для оплаты",
+    "pay-cash": "Наличные водителю"
   },
   "Driver": {
     "failed-to-fetch-drivers": "Не удалось загрузить водителей",
@@ -3393,7 +3405,14 @@
     "payment_status_pay_on_pickup": "Оплата при посадке",
     "map_links": "Ссылки на карту",
     "open_in_maps": "Открыть в Картах",
-    "navigate": "Маршрут"
+    "navigate": "Маршрут",
+    "payment_method_cash": "Наличные",
+    "payment_method_card": "Карта",
+    "payment_method_online": "Онлайн-оплата",
+    "payment_method_bank_transfer": "Банковский перевод",
+    "payment_method_link": "Ссылка для оплаты",
+    "payment_method_unpaid": "Будет подтверждено",
+    "status_awaiting_payment": "Ожидает оплаты"
   },
   "RideStatus": {
     "title": "Поездка {tripId}",

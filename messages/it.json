@@ -229,7 +229,12 @@
     "deposit-rest-cash": "Il resto, in contanti all'autista",
     "deposit-credited-to-quote": "Scalato dal preventivo finale",
     "pay-deposit-online": "Paga l'acconto online",
-    "online-payment-not-configured": "Il pagamento online non è configurato. Contatta l'operatore."
+    "online-payment-not-configured": "Il pagamento online non è configurato. Contatta l'operatore.",
+    "appointment-payment-preference": "Come desidera pagare?",
+    "appointment-pay-by-link": "Paga online tramite un link sicuro",
+    "appointment-pay-by-link-hint": "Ti inviamo un link di pagamento sicuro dopo aver confermato la disponibilità.",
+    "appointment-pay-cash": "Paga in contanti all'autista",
+    "appointment-pay-cash-hint": "Paga l'autista direttamente il giorno della corsa."
   },
   "booking-failed-data-message": "Prenotazione fallita: {0}",
   "embeddable": {
@@ -547,7 +552,10 @@
       "BalanceDue": "Saldo dovuto",
       "RefundableDeposit": "Acconto rimborsabile",
       "OnlineDepositPaid": "Acconto online pagato",
-      "deposit-refund-on-decline": "L'acconto online di {amount} verrà rimborsato automaticamente in caso di rifiuto o annullamento."
+      "deposit-refund-on-decline": "L'acconto online di {amount} verrà rimborsato automaticamente in caso di rifiuto o annullamento.",
+      "customer-payment-preference": "Il cliente preferisce",
+      "payment-preference-cash": "Contanti",
+      "payment-preference-link": "Link di pagamento"
     },
     "Home": {
       "failed-to-fetch-dashboard-stats": "Impossibile recuperare statistiche dashboard",
@@ -2394,7 +2402,11 @@
     "seconds": "secondi",
     "request-received-title": "Richiesta ricevuta",
     "request-received-body": "Lavoriamo su appuntamento. Confermeremo la disponibilità e vi invieremo i passi successivi. Non è ancora una conferma di prenotazione.",
-    "contact-operator": "Contatta l’operatore se devi modificare questa corsa."
+    "contact-operator": "Contatta l’operatore se devi modificare questa corsa.",
+    "request-email-title": "Controlla la tua casella di posta",
+    "request-email-body": "Ti abbiamo inviato un'email per confermare che abbiamo ricevuto la tua richiesta di appuntamento. Ti contatteremo con i prossimi passi.",
+    "pay-by-link": "Link di pagamento",
+    "pay-cash": "Contanti all'autista"
   },
   "Driver": {
     "failed-to-fetch-drivers": "Impossibile recuperare autisti",
@@ -3393,7 +3405,14 @@
     "payment_status_pay_on_pickup": "Pagamento al ritiro",
     "map_links": "Link mappa",
     "open_in_maps": "Apri in Maps",
-    "navigate": "Naviga"
+    "navigate": "Naviga",
+    "payment_method_cash": "Contanti",
+    "payment_method_card": "Carta",
+    "payment_method_online": "Pagamento online",
+    "payment_method_bank_transfer": "Bonifico bancario",
+    "payment_method_link": "Link di pagamento",
+    "payment_method_unpaid": "Da confermare",
+    "status_awaiting_payment": "In attesa di pagamento"
   },
   "RideStatus": {
     "title": "Corsa {tripId}",

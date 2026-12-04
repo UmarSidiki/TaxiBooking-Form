@@ -88,6 +88,7 @@ export async function createBookingFromPending(
         newBooking.totalAmount ?? paidAmount,
         baseUrl,
         newBooking._id.toString(),
+        { paymentMethod: input.provider },
       );
       const customerSent = await sendRequestReceivedEmail(emailData);
       const adminSent = await sendNewAppointmentRequestAdminEmail(emailData);

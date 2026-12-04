@@ -70,7 +70,13 @@ export async function GET(request: Request) {
 
   if (!resolved) {
     // Nothing saved yet: keep the packaged icon rather than inventing a brand.
-    return new Response(null, { status: 307, headers: { Location: "/icon.png" } });
+    return new Response(null, {
+      status: 307,
+      headers: {
+        Location: "/icon.png",
+        "Cache-Control": "public, max-age=0, must-revalidate",
+      },
+    });
   }
 
   return imageResponse(resolved.bytes, resolved.contentType);

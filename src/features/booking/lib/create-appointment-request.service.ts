@@ -39,6 +39,11 @@ export async function createAppointmentRequest(
   if (draftId) {
     const existing = await Booking.findOne({ draftId });
     if (existing) {
+      if (existing.status === "requested") {
+        await updateBookingFields(existing._id.toString(), {
+          paymentPreference: formData.paymentPreference ?? "link",
+        });
+      }
       return {
         ok: true,
         tripId: existing.tripId,
@@ -64,6 +69,11 @@ export async function createAppointmentRequest(
     time: formData.time,
   });
   if (existing) {
+    if (existing.status === "requested") {
+      await updateBookingFields(existing._id.toString(), {
+        paymentPreference: formData.paymentPreference ?? "link",
+      });
+    }
     return {
       ok: true,
       tripId: existing.tripId,
@@ -157,6 +167,7 @@ export async function createAppointmentRequest(
     whatsappOptIn: formData.whatsappOptIn ?? false,
     locale: formData.locale,
     paymentMethod: "unpaid",
+    paymentPreference: formData.paymentPreference ?? "link",
     paymentStatus: "pending" as const,
     status: "requested" as const,
     estimatedAmount: priced.total,
@@ -215,7 +226,11 @@ export async function createAppointmentRequest(
     tripId,
     priced.total,
     baseUrl,
-    saved._id.toString()
+    saved._id.toString(),
+    {
+      paymentMethod:
+        formData.paymentPreference === "cash" ? "cash" : "link",
+    }
   );
 
   try {

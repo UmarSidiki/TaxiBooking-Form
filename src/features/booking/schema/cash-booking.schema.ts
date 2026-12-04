@@ -54,6 +54,8 @@ export const cashBookingBaseSchema = z.object({
   locale: z.string().trim().max(8).optional(),
   /** Public cash/bank path only — provider fields are ignored by the service. */
   paymentMethod: z.enum(["cash", "bank_transfer"]).optional(),
+  /** Appointment request: how the customer intends to pay once confirmed. */
+  paymentPreference: z.enum(["cash", "link"]).optional(),
   totalAmount: z.number().optional(),
   subtotalAmount: z.number().optional(),
   taxAmount: z.number().optional(),

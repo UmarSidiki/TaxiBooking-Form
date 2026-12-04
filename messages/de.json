@@ -229,7 +229,12 @@
     "deposit-rest-cash": "Rest bar beim Fahrer",
     "deposit-credited-to-quote": "Mit dem finalen Angebot verrechnet",
     "pay-deposit-online": "Anzahlung online zahlen",
-    "online-payment-not-configured": "Online-Zahlung ist nicht konfiguriert. Kontaktieren Sie den Betreiber."
+    "online-payment-not-configured": "Online-Zahlung ist nicht konfiguriert. Kontaktieren Sie den Betreiber.",
+    "appointment-payment-preference": "Wie möchten Sie bezahlen?",
+    "appointment-pay-by-link": "Online über einen sicheren Link bezahlen",
+    "appointment-pay-by-link-hint": "Wir senden Ihnen nach Bestätigung der Verfügbarkeit einen sicheren Zahlungslink per E-Mail.",
+    "appointment-pay-cash": "Bar an den Fahrer bezahlen",
+    "appointment-pay-cash-hint": "Zahlen Sie den Fahrer direkt am Fahrtag."
   },
   "booking-failed-data-message": "Buchung fehlgeschlagen: {0}",
   "embeddable": {
@@ -547,7 +552,10 @@
       "BalanceDue": "Restbetrag",
       "RefundableDeposit": "Rückzahlbare Anzahlung",
       "OnlineDepositPaid": "Online-Anzahlung bezahlt",
-      "deposit-refund-on-decline": "Die Online-Anzahlung von {amount} wird bei Ablehnung oder Stornierung automatisch erstattet."
+      "deposit-refund-on-decline": "Die Online-Anzahlung von {amount} wird bei Ablehnung oder Stornierung automatisch erstattet.",
+      "customer-payment-preference": "Kunde bevorzugt",
+      "payment-preference-cash": "Bar",
+      "payment-preference-link": "Zahlungslink"
     },
     "Home": {
       "failed-to-fetch-dashboard-stats": "Dashboard-Statistiken konnten nicht abgerufen werden",
@@ -2394,7 +2402,11 @@
     "seconds": "Sekunden",
     "request-received-title": "Anfrage erhalten",
     "request-received-body": "Wir arbeiten nach Termin. Wir prüfen die Verfügbarkeit und mailen die nächsten Schritte. Das ist noch keine Buchungsbestätigung.",
-    "contact-operator": "Kontaktieren Sie den Betreiber, wenn Sie diese Fahrt ändern müssen."
+    "contact-operator": "Kontaktieren Sie den Betreiber, wenn Sie diese Fahrt ändern müssen.",
+    "request-email-title": "Prüfen Sie Ihren Posteingang",
+    "request-email-body": "Wir haben Ihnen eine E-Mail gesendet, um den Eingang Ihrer Terminanfrage zu bestätigen. Wir melden uns mit den nächsten Schritten.",
+    "pay-by-link": "Zahlungslink",
+    "pay-cash": "Bar an den Fahrer"
   },
   "Driver": {
     "failed-to-fetch-drivers": "Fahrer konnten nicht abgerufen werden",
@@ -3393,7 +3405,14 @@
     "payment_status_pay_on_pickup": "Zahlung bei Abholung",
     "map_links": "Kartenlinks",
     "open_in_maps": "In Maps öffnen",
-    "navigate": "Navigation"
+    "navigate": "Navigation",
+    "payment_method_cash": "Bar",
+    "payment_method_card": "Karte",
+    "payment_method_online": "Online-Zahlung",
+    "payment_method_bank_transfer": "Banküberweisung",
+    "payment_method_link": "Zahlungslink",
+    "payment_method_unpaid": "Noch zu bestätigen",
+    "status_awaiting_payment": "Zahlung ausstehend"
   },
   "RideStatus": {
     "title": "Fahrt {tripId}",

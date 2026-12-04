@@ -117,6 +117,7 @@ export function useStep3Payments({
     paymentSettings,
     isSubmittingRef,
     draftId,
+    selectedPaymentMethod,
   });
 
   return { ...card, ...offline };

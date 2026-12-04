@@ -14,8 +14,10 @@ export async function POST(
     return NextResponse.json({ success: false, state: "not_found" }, { status: 404 });
   }
   booking.paymentMethod = "cash";
+  booking.paymentPreference = "cash";
   booking.paymentStatus = "pending";
   booking.status = "upcoming";
+  booking.paymentTokenHash = undefined;
   await booking.save();
   return NextResponse.json({ success: true, state: "cash", tripId: booking.tripId });
 }

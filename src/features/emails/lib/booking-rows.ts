@@ -5,6 +5,23 @@ import type {
   EmailTrip,
 } from "@/features/emails/types";
 
+const PAYMENT_METHOD_KEYS: Record<string, string> = {
+  cash: "payment_method_cash",
+  card: "payment_method_card",
+  stripe: "payment_method_card",
+  multisafepay: "payment_method_online",
+  bank_transfer: "payment_method_bank_transfer",
+  link: "payment_method_link",
+  unpaid: "payment_method_unpaid",
+  pending: "payment_method_unpaid",
+};
+
+function paymentMethodLabel(method: string, t: EmailTranslator): string {
+  const normalized = String(method).toLowerCase().trim();
+  const key = PAYMENT_METHOD_KEYS[normalized];
+  return key ? t(key) : String(method).replaceAll("_", " ");
+}
+
 function isHourlyBooking(data: BookingEmailData) {
   return (
     data.bookingType === "hourly" ||
@@ -63,7 +80,7 @@ export function bookingPriceRows(
   if (data.paymentMethod) {
     rows.push({
       label: t("payment_method"),
-      value: data.paymentMethod.replaceAll("_", " "),
+      value: paymentMethodLabel(data.paymentMethod, t),
     });
   }
   if (data.paymentStatus) {

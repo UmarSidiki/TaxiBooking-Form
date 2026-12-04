@@ -54,7 +54,7 @@ export async function GET(request: NextRequest) {
       paymentStatus: "completed",
     })
       .select(
-        "tripId totalAmount paymentMethod confirmationEmailSent adminNotificationSent"
+        "tripId totalAmount paymentMethod paymentStatus status paymentPreference confirmationEmailSent adminNotificationSent"
       )
       .lean();
 
@@ -68,6 +68,9 @@ export async function GET(request: NextRequest) {
       tripId: booking.tripId,
       amount: booking.totalAmount ?? null,
       paymentMethod: booking.paymentMethod ?? null,
+      paymentStatus: booking.paymentStatus ?? null,
+      status: booking.status ?? null,
+      paymentPreference: booking.paymentPreference ?? null,
       emailsComplete: Boolean(
         booking.confirmationEmailSent && booking.adminNotificationSent
       ),
@@ -81,7 +84,7 @@ export async function GET(request: NextRequest) {
 async function draftStatus(draftId: string) {
   const booking = await Booking.findOne({ draftId })
     .select(
-      "tripId totalAmount paymentMethod paymentStatus confirmationEmailSent adminNotificationSent"
+      "tripId totalAmount paymentMethod paymentStatus status paymentPreference confirmationEmailSent adminNotificationSent"
     )
     .lean();
 
@@ -92,6 +95,9 @@ async function draftStatus(draftId: string) {
       tripId: booking.tripId,
       amount: booking.totalAmount ?? null,
       paymentMethod: booking.paymentMethod ?? null,
+      paymentStatus: booking.paymentStatus ?? null,
+      status: booking.status ?? null,
+      paymentPreference: booking.paymentPreference ?? null,
       emailsComplete: Boolean(
         booking.confirmationEmailSent && booking.adminNotificationSent
       ),

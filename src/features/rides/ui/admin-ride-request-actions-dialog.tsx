@@ -14,6 +14,7 @@ import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import { Textarea } from "@/shared/ui/textarea";
 import type { IBooking } from "@/features/booking/model";
+import { appointmentPaymentPreferenceLabel } from "@/features/rides/lib/appointment-payment-preference-label";
 import type { useTranslations } from "next-intl";
 
 export function AdminRideRequestActionsDialog({
@@ -64,6 +65,18 @@ export function AdminRideRequestActionsDialog({
         </DialogHeader>
 
         <div className="flex flex-col gap-3">
+          {(booking.status === "requested" ||
+            booking.status === "awaiting_payment") &&
+          booking.paymentPreference ? (
+            <p className="rounded border border-border bg-muted/40 p-2 text-xs">
+              <span className="text-muted-foreground">
+                {t("Dashboard.Rides.customer-payment-preference")}:{" "}
+              </span>
+              <span className="font-semibold">
+                {appointmentPaymentPreferenceLabel(booking.paymentPreference, t)}
+              </span>
+            </p>
+          ) : null}
           {booking.depositPaidCents && booking.depositPaidCents > 0 ? (
             <p className="rounded border border-border bg-muted/40 p-2 text-xs text-muted-foreground">
               {t("Dashboard.Rides.deposit-refund-on-decline", {

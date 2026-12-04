@@ -229,7 +229,12 @@
     "deposit-rest-cash": "Rest contant aan de chauffeur",
     "deposit-credited-to-quote": "Verrekend met de definitieve prijsopgave",
     "pay-deposit-online": "Aanbetaling online betalen",
-    "online-payment-not-configured": "Online betalen is niet geconfigureerd. Neem contact op met de exploitant."
+    "online-payment-not-configured": "Online betalen is niet geconfigureerd. Neem contact op met de exploitant.",
+    "appointment-payment-preference": "Hoe wilt u betalen?",
+    "appointment-pay-by-link": "Online betalen via een beveiligde link",
+    "appointment-pay-by-link-hint": "We sturen u na bevestiging van de beschikbaarheid een beveiligde betaallink per e-mail.",
+    "appointment-pay-cash": "Contant betalen aan de chauffeur",
+    "appointment-pay-cash-hint": "Betaal de chauffeur rechtstreeks op de dag van de rit."
   },
   "booking-failed-data-message": "Boeking mislukt: {0}",
   "embeddable": {
@@ -547,7 +552,10 @@
       "BalanceDue": "Resterend saldo",
       "RefundableDeposit": "Terugbetaalbare aanbetaling",
       "OnlineDepositPaid": "Online aanbetaling betaald",
-      "deposit-refund-on-decline": "De online aanbetaling van {amount} wordt automatisch terugbetaald bij afwijzing of annulering."
+      "deposit-refund-on-decline": "De online aanbetaling van {amount} wordt automatisch terugbetaald bij afwijzing of annulering.",
+      "customer-payment-preference": "Klant verkiest",
+      "payment-preference-cash": "Contant",
+      "payment-preference-link": "Betaallink"
     },
     "Home": {
       "failed-to-fetch-dashboard-stats": "Ophalen dashboardstatistieken mislukt",
@@ -2394,7 +2402,11 @@
     "seconds": "seconden",
     "request-received-title": "Verzoek ontvangen",
     "request-received-body": "Wij werken op afspraak. We bevestigen beschikbaarheid en mailen de vervolgstappen. Dit is nog geen boekingsbevestiging.",
-    "contact-operator": "Neem contact op met de operator als u deze rit wilt wijzigen."
+    "contact-operator": "Neem contact op met de operator als u deze rit wilt wijzigen.",
+    "request-email-title": "Controleer uw inbox",
+    "request-email-body": "We hebben u een e-mail gestuurd om te bevestigen dat uw afspraakaanvraag is ontvangen. We nemen contact op met de volgende stappen.",
+    "pay-by-link": "Betaallink",
+    "pay-cash": "Contant aan de chauffeur"
   },
   "Driver": {
     "failed-to-fetch-drivers": "Ophalen chauffeurs mislukt",
@@ -3393,7 +3405,14 @@
     "payment_status_pay_on_pickup": "Betalen bij ophalen",
     "map_links": "Kaartlinks",
     "open_in_maps": "Openen in Maps",
-    "navigate": "Navigeren"
+    "navigate": "Navigeren",
+    "payment_method_cash": "Contant",
+    "payment_method_card": "Kaart",
+    "payment_method_online": "Online betaling",
+    "payment_method_bank_transfer": "Bankoverschrijving",
+    "payment_method_link": "Betaallink",
+    "payment_method_unpaid": "Nog te bevestigen",
+    "status_awaiting_payment": "Betaling in afwachting"
   },
   "RideStatus": {
     "title": "Rit {tripId}",

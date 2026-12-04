@@ -3,51 +3,44 @@
 import React, { useEffect, useState } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { Card, CardContent } from '@/shared/ui/card';
-import { CheckCircle, Loader2, Mail, Home } from 'lucide-react';
+import { CheckCircle, Clock, Loader2, Mail, Home } from 'lucide-react';
 import { Button } from '@/shared/ui/button';
 import { useTheme } from '@/features/settings/context/theme-context';
 import { useTranslations } from 'next-intl';
 import { useCurrency } from '@/shared/context/currency-context';
 import { ThankYouSupport } from '@/features/booking/ui/thank-you-support';
+import { useThankYouPaymentInfo } from '@/features/booking/hooks/useThankYouPaymentInfo';
 export default function ThankYouPage() {
   const t = useTranslations();
   const searchParams = useSearchParams();
   const router = useRouter();
   const [countdown, setCountdown] = useState(5);
   const [redirectUrl, setRedirectUrl] = useState<string>('/');
-  const [paymentInfo, setPaymentInfo] = useState<{
-    tripId?: string | null;
-    amount?: number | null;
-    paymentMethod?: string | null;
-  } | null>(null);
   const { settings } = useTheme();
   const { currencySymbol } = useCurrency();
 
   const draftId = searchParams.get('draftId');
   const tripIdParam = searchParams.get('tripId');
   const paymentMethodParam = searchParams.get('method');
+  const prefParam = searchParams.get('pref');
 
-  useEffect(() => {
-    if (!draftId) return;
-    let cancelled = false;
-    fetch(`/api/payment-status?draftId=${encodeURIComponent(draftId)}`)
-      .then((response) => response.json())
-      .then((data) => {
-        if (cancelled || !data?.success) return;
-        setPaymentInfo(data);
-      })
-      .catch(() => undefined);
-    return () => {
-      cancelled = true;
-    };
-  }, [draftId]);
+  const { paymentInfo, tripId, paymentMethod, isRequest, preference } =
+    useThankYouPaymentInfo({
+      draftId,
+      tripId: tripIdParam,
+      method: paymentMethodParam,
+      pref: prefParam,
+    });
 
-  const tripId = paymentInfo?.tripId ?? tripIdParam;
   const amount =
     typeof paymentInfo?.amount === "number" && Number.isFinite(paymentInfo.amount)
       ? paymentInfo.amount.toFixed(2)
       : searchParams.get("amount");
-  const paymentMethod = paymentInfo?.paymentMethod ?? paymentMethodParam;
+  const paymentMethodLabel = isRequest
+    ? preference === "cash"
+      ? t("ThankYou.pay-cash")
+      : t("ThankYou.pay-by-link")
+    : paymentMethod?.replaceAll("_", " ");
 
   useEffect(() => {
     if (settings?.redirectUrl) {
@@ -93,7 +86,11 @@ export default function ThankYouPage() {
           <div className="flex justify-center mb-6">
             <div className="relative">
                             <div className="relative bg-foreground text-background rounded-md p-4">
-                <CheckCircle className="h-16 w-16 text-white" />
+                {isRequest ? (
+                  <Clock className="h-16 w-16 text-background" aria-hidden="true" />
+                ) : (
+                  <CheckCircle className="h-16 w-16 text-background" aria-hidden="true" />
+                )}
               </div>
             </div>
           </div>
@@ -101,12 +98,12 @@ export default function ThankYouPage() {
           {/* Success Message */}
           <div className="text-center space-y-4 mb-8">
             <h1 className="text-3xl sm:text-4xl font-bold text-gray-900">
-              {paymentMethod === "request"
+              {isRequest
                 ? t("ThankYou.request-received-title")
                 : t("ThankYou.thank-you-for-your-booking")}{" "}
             </h1>
             <p className="text-lg text-gray-600">
-              {paymentMethod === "request"
+              {isRequest
                 ? t("ThankYou.request-received-body")
                 : t("ThankYou.your-trip-has-been-successfully-confirmed")}{" "}
             </p>
@@ -128,11 +125,11 @@ export default function ThankYouPage() {
                     <span className="text-lg font-bold text-foreground">{currencySymbol}{amount}</span>
                   </div>
                 )}
-                {paymentMethod && (
+                {(paymentMethod || isRequest) && (
                   <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                     <span className="text-sm font-medium text-gray-600">{t('ThankYou.payment-method')}</span>
                     <span className="text-sm font-semibold text-gray-900 capitalize">
-                      {paymentMethod.replace('_', ' ')}
+                      {paymentMethodLabel}
                     </span>
                   </div>
                 )}
@@ -145,9 +142,15 @@ export default function ThankYouPage() {
             <div className="flex items-start gap-3">
               <Mail className="mt-0.5 size-5 shrink-0 text-primary" />
               <div>
-                <h3 className="mb-1 text-sm font-semibold text-foreground sm:text-base">{t('ThankYou.confirmation-email-sent')}</h3>
+                <h3 className="mb-1 text-sm font-semibold text-foreground sm:text-base">
+                  {isRequest
+                    ? t('ThankYou.request-email-title')
+                    : t('ThankYou.confirmation-email-sent')}
+                </h3>
                 <p className="text-sm text-muted-foreground">
-                  {t('ThankYou.we-and-apos-ve-sent-a-confirmation-email-with-all-your-booking-details-please-check-your-inbox-and-spam-folder')}
+                  {isRequest
+                    ? t('ThankYou.request-email-body')
+                    : t('ThankYou.we-and-apos-ve-sent-a-confirmation-email-with-all-your-booking-details-please-check-your-inbox-and-spam-folder')}
                 </p>
               </div>
             </div>

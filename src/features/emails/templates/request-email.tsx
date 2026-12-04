@@ -20,7 +20,7 @@ const STATUS: Record<
 > = {
   received: { tone: "warning", key: "status_pending" },
   declined: { tone: "danger", key: "status_declined" },
-  quote: { tone: "info", key: "status_confirmed" },
+  quote: { tone: "info", key: "status_awaiting_payment" },
 };
 
 export function RequestEmail({
@@ -81,7 +81,7 @@ export function RequestEmail({
       {payUrl ? (
         <CTA
           href={payUrl}
-          label={payLabel ?? t("status_confirmed")}
+          label={payLabel ?? t("status_awaiting_payment")}
           t={t}
           color={brand.accent}
         />

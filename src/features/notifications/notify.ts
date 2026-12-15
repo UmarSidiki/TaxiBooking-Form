@@ -79,6 +79,33 @@ async function settleDeliveries(
   );
 }
 
+async function dispatchWhatsApp(
+  eventKey: string,
+  ctx: NotificationContext,
+  messages: PlannedWhatsApp[],
+  deps: NotificationDeps,
+) {
+  if (!messages.length) return { ok: true, messages };
+  const linked = deps.linked ?? readWhatsAppLinked;
+  if (!(await linked())) return { ok: true, messages: [], skipped: "not_linked" as const };
+
+  const claimed = ctx.bookingId
+    ? await claimDeliveries(eventKey, ctx.bookingId, messages)
+    : messages;
+  if (!claimed.length) return { ok: true, messages: claimed };
+
+  const send = deps.send ?? sendWhatsAppTexts;
+  const idempotencyKeys = claimed.map((message) =>
+    ctx.bookingId ? `${eventKey}:${ctx.bookingId}:${message.jid}` : undefined,
+  );
+  const result = await send(
+    claimed.map(({ jid, text, document }) => ({ jid, text, document })),
+    { deadlineMs: deps.deadlineMs, kind: "notification", idempotencyKeys },
+  );
+  if (ctx.bookingId) await settleDeliveries(ctx.bookingId, claimed, result);
+  return { ok: result.ok, messages: claimed };
+}
+
 export async function notify(
   eventKey: string,
   ctx: NotificationContext = {},
@@ -91,53 +118,33 @@ export async function notify(
 
   try {
     const plan = await planNotifications(definition, ctx);
-    let whatsapp = plan.whatsapp;
-    let skipped: NotificationSkipReason | null = null;
+    const sendMail = deps.sendMail ?? sendEmail;
+    const [whatsapp, emails] = await Promise.all([
+      dispatchWhatsApp(eventKey, ctx, plan.whatsapp, deps).catch((error: unknown) => {
+        console.error("WhatsApp notification failed:", eventKey, error);
+        return { ok: false, messages: [], skipped: null };
+      }),
+      Promise.allSettled(plan.email.map(async (mail) => sendMail(mail))),
+    ]);
+    const emailResults = emails.map((result) => {
+      if (result.status === "fulfilled") return result.value;
+      console.error("Email notification failed:", eventKey, result.reason);
+      return false;
+    });
+    const ok = whatsapp.ok && emailResults.every(Boolean);
 
-    if (whatsapp.length > 0) {
-      const linked = deps.linked ?? readWhatsAppLinked;
-      if (!(await linked())) {
-        whatsapp = [];
-        skipped = "not_linked";
-      }
-    }
-
-    if (ctx.bookingId && whatsapp.length > 0) {
-      whatsapp = await claimDeliveries(eventKey, ctx.bookingId, whatsapp);
-    }
-
-    if (whatsapp.length === 0 && plan.email.length === 0) {
-      const reason = skipped ?? (plan.quietHours ? "quiet_hours" : plan.disabled ? "disabled" : "no_recipients");
+    if (ok && whatsapp.messages.length === 0 && plan.email.length === 0) {
+      const reason = whatsapp.skipped ??
+        (plan.quietHours ? "quiet_hours" : plan.disabled ? "disabled" : "no_recipients");
       return { ok: true, queued: 0, skipped: reason, deliveries: [] };
-    }
-
-    let ok = true;
-    if (whatsapp.length > 0) {
-      const send =
-        deps.send ?? ((messages, options) => sendWhatsAppTexts(messages, options));
-      const idempotencyKeys = whatsapp.map((message) =>
-        ctx.bookingId ? `${eventKey}:${ctx.bookingId}:${message.jid}` : undefined,
-      );
-      const result = await send(
-        whatsapp.map(({ jid, text, document }) => ({ jid, text, document })),
-        { deadlineMs: deps.deadlineMs, kind: "notification", idempotencyKeys },
-      );
-      ok = result.ok;
-      if (ctx.bookingId) await settleDeliveries(ctx.bookingId, whatsapp, result);
-    }
-
-    if (plan.email.length > 0) {
-      const sendMail = deps.sendMail ?? ((mail: PlannedEmail) => sendEmail(mail));
-      const results = await Promise.all(plan.email.map((mail) => sendMail(mail)));
-      ok = ok && results.every(Boolean);
     }
 
     return {
       ok,
-      queued: whatsapp.length + plan.email.length,
+      queued: whatsapp.messages.length + plan.email.length,
       skipped: null,
       deliveries: [
-        ...whatsapp.map((message) => ({ channel: "whatsapp" as const, audience: message.audience, to: message.to })),
+        ...whatsapp.messages.map((message) => ({ channel: "whatsapp" as const, audience: message.audience, to: message.to })),
         ...plan.email.map((mail) => ({ channel: "email" as const, audience: mail.audience, to: mail.to })),
       ],
     };

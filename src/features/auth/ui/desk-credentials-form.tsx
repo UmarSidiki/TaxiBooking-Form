@@ -43,22 +43,30 @@ export function DeskCredentialsForm({
     setError(null);
     setLoading(true);
 
-    const result = await signIn("credentials", {
+    const options = {
       email,
       password,
-      redirect: false,
+      redirect: false as const,
       callbackUrl,
-    });
+    };
+    let result = await signIn("credentials", options);
+    const csrfRejected = (url: string | null | undefined) =>
+      Boolean(url && new URL(url, window.location.origin).searchParams.get("csrf") === "true");
+
+    // Concurrent session requests can replace the initial CSRF cookie.
+    if (csrfRejected(result?.url)) {
+      result = await signIn("credentials", options);
+    }
 
     setLoading(false);
 
-    if (result?.error) {
+    if (!result?.ok || result.error || csrfRejected(result.url)) {
       const key =
-        result.error === "account_turned_off"
+        result?.error === "account_turned_off"
           ? "turned_off"
-          : result.error === "account_rejected"
+          : result?.error === "account_rejected"
             ? "rejected"
-            : result.error === "account_suspended"
+            : result?.error === "account_suspended"
               ? "suspended"
               : "invalid";
       setError(t(key));

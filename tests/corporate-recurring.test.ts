@@ -1,4 +1,3 @@
-import { mkdirSync, writeFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { Booking } from "@/features/booking/model";
 import CorporateAccount from "@/features/corporate/model/CorporateAccount";
@@ -56,8 +55,6 @@ describe("corporate and recurring rides", () => {
     const bytes = file && "content" in file && Buffer.isBuffer(file.content) ? file.content : Buffer.from([]);
     expect(bytes.subarray(0, 4).toString()).toBe("%PDF");
     expect(bytes.length).toBeGreaterThan(1500);
-    mkdirSync("/opt/cursor/artifacts/qa", { recursive: true });
-    writeFileSync("/opt/cursor/artifacts/qa/corporate-statement.pdf", bytes);
     delete process.env.QA_MOCK_EMAIL;
     delete process.env.DISTANCE_MOCK;
   });

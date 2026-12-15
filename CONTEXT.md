@@ -10,6 +10,10 @@ One operator’s booking, dispatch, and affiliate overflow domain. Customers boo
 The person who books and pays for a transfer. Captured per transfer; the operator may record one on their behalf.
 _Avoid_: Client, account, user (when meaning the passenger)
 
+**Customer account**:
+The identity a customer uses to sign in and manage their booking history. A booking can be made without a customer account.
+_Avoid_: Customer (when meaning sign-in identity), staff account
+
 **Driver**:
 Operator staff who is push-assigned to a ride. No in-app pay. A driver marks a ride started, completed, or no-show, and can record cash collected.
 _Avoid_: Chauffeur account, employee (in product copy)
@@ -55,6 +59,10 @@ _Avoid_: Owner, handler
 **Booking**:
 The transfer the operator has committed to fulfil and dispatch (`upcoming`).
 _Avoid_: Reservation, order, job
+
+**Pending booking**:
+An instant-booking checkout awaiting payment confirmation. The operator commits to the transfer once payment is verified.
+_Avoid_: Confirmed booking, appointment request
 
 **Appointment request**:
 Customer submission before the operator confirms availability. Not a confirmed booking.

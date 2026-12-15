@@ -17,7 +17,7 @@ Not a multi-operator marketplace. Product rules: [PRODUCT.md](./PRODUCT.md). Vis
 
 ## Install
 
-Prerequisites: Node.js 20+, a MongoDB instance, a Google Maps API key (Places, Maps JavaScript, Distance Matrix).
+Prerequisites: Node.js 20.19+ for the production app, a MongoDB instance, and a Google Maps API key (Places, Maps JavaScript, Distance Matrix). For local tests use Node.js 22.12+, 24, or 26.
 
 ```bash
 npm install
@@ -58,12 +58,13 @@ npm start
 
 ## Test
 
-There is no automated test suite. Before merging:
+Vitest covers unit and integration behavior in `tests/`. Playwright covers browser flows in `e2e/`.
 
 ```bash
-npx tsc --noEmit
+npm run typecheck
 npm run lint
-npm run build
+npm test
+npm run test:e2e
 ```
 
 ## Deploy

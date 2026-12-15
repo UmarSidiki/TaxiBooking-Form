@@ -54,7 +54,7 @@ const readMap = (page: import("@playwright/test").Page) =>
     hasRoute: window.__hourlyMap.hasRoute,
   }));
 
-test("round trip to hourly and back", async ({ browser, browserName, baseURL }) => {
+test("round trip to hourly and back", async ({ browser, browserName, baseURL }, testInfo) => {
   test.setTimeout(240_000);
   const ctx = await browser.newContext({
     baseURL, viewport: { width: 390, height: 844 }, isMobile: browserName === "chromium", hasTouch: true, reducedMotion: "reduce",
@@ -74,11 +74,11 @@ test("round trip to hourly and back", async ({ browser, browserName, baseURL }) 
   await expect(page.getByRole("radio", { name: "Round trip" })).toHaveAttribute("aria-checked", "true");
   await expect(page.locator('input[type="date"]')).toHaveCount(2);
   await expect.poll(() => readMap(page), { timeout: 30_000 }).toEqual({ markers: 2, hasRoute: true });
-  await page.screenshot({ path: `/workspace/shots/hourly-fix-${TAG}-roundtrip-${browserName}.png`, fullPage: true });
+  await page.screenshot({ path: testInfo.outputPath(`hourly-fix-${TAG}-roundtrip-${browserName}.png`), fullPage: true });
 
   await page.getByRole("radio", { name: "Hourly", exact: true }).click();
   await page.waitForTimeout(500);
-  await page.screenshot({ path: `/workspace/shots/hourly-fix-${TAG}-hourly-${browserName}.png`, fullPage: true });
+  await page.screenshot({ path: testInfo.outputPath(`hourly-fix-${TAG}-hourly-${browserName}.png`), fullPage: true });
   await expect(page.locator('input[type="date"]')).toHaveCount(1);
   await expect(page.locator('input[type="time"]')).toHaveCount(1);
   await expect(page.locator("#booking-dropoff")).toHaveCount(0);
@@ -91,6 +91,6 @@ test("round trip to hourly and back", async ({ browser, browserName, baseURL }) 
   await expect(page.locator("#booking-pickup")).toHaveValue("Geneva Airport");
   // No drop-off yet: no route and no stale markers.
   await expect.poll(() => readMap(page)).toEqual({ markers: 0, hasRoute: false });
-  await page.screenshot({ path: `/workspace/shots/hourly-fix-${TAG}-back-${browserName}.png`, fullPage: true });
+  await page.screenshot({ path: testInfo.outputPath(`hourly-fix-${TAG}-back-${browserName}.png`), fullPage: true });
   await ctx.close();
 });

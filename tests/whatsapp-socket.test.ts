@@ -21,6 +21,7 @@ const h = vi.hoisted(() => {
     creds: { registered: true },
     saveCreds: vi.fn().mockResolvedValue(undefined),
     wrappedKeys,
+    fetchLatestWaWebVersion: vi.fn().mockResolvedValue({ version: [2, 3000, 123], isLatest: true }),
     makeWASocket: vi.fn((config: Record<string, unknown>) => {
       void config;
       return sock;
@@ -31,6 +32,7 @@ const h = vi.hoisted(() => {
 
 vi.mock("@whiskeysockets/baileys", () => ({
   makeWASocket: h.makeWASocket,
+  fetchLatestWaWebVersion: h.fetchLatestWaWebVersion,
   makeCacheableSignalKeyStore: h.makeCacheableSignalKeyStore,
 }));
 
@@ -51,6 +53,7 @@ describe("WhatsApp socket setup", () => {
     expect(h.makeCacheableSignalKeyStore).toHaveBeenCalledWith(h.keys, expect.anything());
     expect(h.makeWASocket).toHaveBeenCalledWith(
       expect.objectContaining({
+        version: [2, 3000, 123],
         auth: { creds: h.creds, keys: h.wrappedKeys },
         connectTimeoutMs: WHATSAPP_CONNECT_TIMEOUT_MS,
         markOnlineOnConnect: false,
@@ -70,5 +73,21 @@ describe("WhatsApp socket setup", () => {
     await flushCreds();
     expect(h.saveCreds).toHaveBeenCalled();
     expect(sock.end).not.toHaveBeenCalled();
+  });
+
+  it("refreshes the cached web revision after a 405", async () => {
+    await openWhatsAppSocket();
+    h.fetchLatestWaWebVersion.mockClear();
+    await openWhatsAppSocket();
+    expect(h.fetchLatestWaWebVersion).not.toHaveBeenCalled();
+
+    for (const handler of h.handlers.get("connection.update") ?? []) {
+      handler({ connection: "close", lastDisconnect: { error: { output: { statusCode: 405 } } } });
+    }
+    h.fetchLatestWaWebVersion.mockResolvedValueOnce({ version: [2, 3000, 456], isLatest: true });
+    await openWhatsAppSocket();
+
+    expect(h.fetchLatestWaWebVersion).toHaveBeenCalledOnce();
+    expect(h.makeWASocket).toHaveBeenLastCalledWith(expect.objectContaining({ version: [2, 3000, 456] }));
   });
 });

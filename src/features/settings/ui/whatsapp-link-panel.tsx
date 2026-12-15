@@ -17,7 +17,9 @@ export function WhatsAppLinkPanel() {
   const requestId = useRef(0);
 
   useEffect(() => {
+    if (busy) return;
     let stop = false;
+    let timer: number | undefined;
     const pull = async () => {
       const id = ++requestId.current;
       try {
@@ -29,17 +31,16 @@ export function WhatsAppLinkPanel() {
         setError(false);
       } catch {
         if (!stop && id === requestId.current) setError(true);
+      } finally {
+        if (!stop && link?.status === "waiting") timer = window.setTimeout(pull, POLL_MS);
       }
     };
     void pull();
-    const timer = window.setInterval(() => {
-      if (link?.status === "waiting") void pull();
-    }, POLL_MS);
     return () => {
       stop = true;
-      window.clearInterval(timer);
+      window.clearTimeout(timer);
     };
-  }, [link?.status]);
+  }, [busy, link?.status]);
 
   const start = async () => {
     const id = ++requestId.current;
@@ -60,7 +61,9 @@ export function WhatsAppLinkPanel() {
 
   const unlink = async () => {
     if (!window.confirm(t("whatsapp_unlink_confirm"))) return;
+    ++requestId.current;
     setBusy(true);
+    setError(false);
     try {
       const data = await apiDelete<{ success: boolean; data: WhatsAppLinkView }>(
         "/api/settings/whatsapp/session"
@@ -128,7 +131,7 @@ export function WhatsAppLinkPanel() {
             {busy ? t("whatsapp_linking") : t("whatsapp_unlink")}
           </Button>
         ) : (
-          <Button type="button" className="h-11" onClick={start} disabled={busy || waiting}>
+          <Button type="button" className="h-11" onClick={start} disabled={busy || waiting || (!link && !error)}>
             {busy || waiting ? t("whatsapp_linking") : t("whatsapp_link")}
           </Button>
         )}

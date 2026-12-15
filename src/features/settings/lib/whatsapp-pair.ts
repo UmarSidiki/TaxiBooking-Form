@@ -20,22 +20,24 @@ async function listenOnce(
   const { sock, flushCreds } = await openWhatsAppSocket();
   return new Promise((resolve) => {
     let settled = false;
+    let pendingQr = Promise.resolve();
     const finish = (outcome: PairOutcome) => {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
-      void flushCreds()
+      void pendingQr.then(() => sock.end(undefined)).then(flushCreds)
         .catch(() => undefined)
-        .finally(() => {
-          void sock.end(undefined).catch(() => undefined).finally(() => resolve(outcome));
-        });
+        .finally(() => resolve(outcome));
     };
     const timer = setTimeout(() => finish("timeout"), timeoutMs);
 
     sock.ev.on("connection.update", (update) => {
-      if (update.qr) {
-        void QRCode.toDataURL(update.qr, { margin: 1, width: 240 })
-          .then((qrDataUrl) => onQr(qrDataUrl))
+      const qr = update.qr;
+      if (qr && !settled) {
+        pendingQr = pendingQr.then(async () => {
+          const qrDataUrl = await QRCode.toDataURL(qr, { margin: 1, width: 240 });
+          if (!settled) await onQr(qrDataUrl);
+        })
           .catch((error: unknown) => {
             console.error("WhatsApp QR encode failed:", error);
           });
@@ -77,6 +79,7 @@ export async function pairWhatsApp(publish: (next: LinkView) => Promise<void>) {
       await clearWhatsAppAuth();
       continue;
     }
+    await clearWhatsAppAuth();
     await publish({
       status: outcome === "logged_out" ? "needs_scan" : "failed",
       qrDataUrl: null,
@@ -84,5 +87,6 @@ export async function pairWhatsApp(publish: (next: LinkView) => Promise<void>) {
     return;
   }
 
+  await clearWhatsAppAuth();
   await publish({ status: "failed", qrDataUrl: null });
 }

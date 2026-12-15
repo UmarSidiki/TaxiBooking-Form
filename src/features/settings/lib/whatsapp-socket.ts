@@ -8,10 +8,41 @@ const logger = pino({ level: "silent" });
 export const WHATSAPP_CONNECT_TIMEOUT_MS = 10_000;
 export const WHATSAPP_OPEN_TIMEOUT_MS = 10_000;
 
+type Baileys = typeof import("@whiskeysockets/baileys");
+type WebVersion = Awaited<ReturnType<Baileys["fetchLatestWaWebVersion"]>>["version"];
+
+const WEB_VERSION_TTL_MS = 15 * 60_000;
+const WEB_VERSION_RETRY_MS = 30_000;
+let cachedVersion: { expiresAt: number; version: WebVersion | undefined } | undefined;
+let versionLookup: Promise<WebVersion | undefined> | undefined;
+
+function resolveWebVersion(baileys: Baileys) {
+  if (cachedVersion && cachedVersion.expiresAt > Date.now()) {
+    return Promise.resolve(cachedVersion.version);
+  }
+  versionLookup ??= baileys.fetchLatestWaWebVersion({ signal: AbortSignal.timeout(2500) })
+    .then((result) => {
+      const version = result.isLatest ? result.version : undefined;
+      cachedVersion = {
+        version,
+        expiresAt: Date.now() + (version ? WEB_VERSION_TTL_MS : WEB_VERSION_RETRY_MS),
+      };
+      return version;
+    })
+    .finally(() => {
+      versionLookup = undefined;
+    });
+  return versionLookup;
+}
+
 export async function openWhatsAppSocket() {
   const baileys = await import("@whiskeysockets/baileys");
-  const { state, saveCreds } = await loadMongoAuthState();
+  const [{ state, saveCreds }, version] = await Promise.all([
+    loadMongoAuthState(),
+    resolveWebVersion(baileys),
+  ]);
   const sock = baileys.makeWASocket({
+    ...(version ? { version } : {}),
     auth: {
       creds: state.creds,
       keys: baileys.makeCacheableSignalKeyStore(state.keys, logger),
@@ -23,6 +54,12 @@ export async function openWhatsAppSocket() {
     shouldSyncHistoryMessage: () => false,
     fireInitQueries: false,
     generateHighQualityLinkPreview: false,
+  });
+  sock.ev.on("connection.update", ({ connection, lastDisconnect }) => {
+    if (connection === "close" && disconnectCode(lastDisconnect?.error) === 405 &&
+        cachedVersion?.version === version) {
+      cachedVersion = undefined;
+    }
   });
   let pending = Promise.resolve();
   sock.ev.on("creds.update", () => {

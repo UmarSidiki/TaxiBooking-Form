@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import en from "../messages/en.json";
 import { UpcomingRideCard } from "@/features/customers/ui/upcoming-ride-card";
@@ -40,9 +40,13 @@ const heroProps = {
 
 describe("account home", () => {
   it("renders the upcoming ride hero", () => {
-    const html = renderToStaticMarkup(
-      <UpcomingRideCard ride={upcomingRide} {...heroProps} />,
-    );
+    vi.setSystemTime(new Date("2026-11-01T12:00:00Z"));
+    let html: string;
+    try {
+      html = renderToStaticMarkup(<UpcomingRideCard ride={upcomingRide} {...heroProps} />);
+    } finally {
+      vi.useRealTimers();
+    }
 
     expect(html).toContain("Upcoming ride");
     expect(html).toContain("RV-24817");

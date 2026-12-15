@@ -1,4 +1,3 @@
-import { mkdirSync, writeFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { Booking } from "@/features/booking/model";
 import { listDriverRides } from "@/features/drivers/lib/list-driver-rides";
@@ -77,24 +76,6 @@ describe("admin partner list payload", () => {
     );
     const fullBytes = Buffer.byteLength(JSON.stringify(full));
     const slimBytes = Buffer.byteLength(JSON.stringify(slim));
-
-    mkdirSync("/opt/cursor/artifacts", { recursive: true });
-    writeFileSync(
-      "/opt/cursor/artifacts/payload-evidence.json",
-      JSON.stringify(
-        {
-          adminPartnersList: {
-            documentsSeeded: 1,
-            fileDataChars: fileData.length,
-            responseBytesWithFileData: fullBytes,
-            responseBytesWithoutFileData: slimBytes,
-            bytesSaved: fullBytes - slimBytes,
-          },
-        },
-        null,
-        2,
-      ),
-    );
 
     expect(JSON.stringify(slim)).not.toContain(fileData);
     expect(JSON.stringify(slim)).not.toContain("secret-hash");

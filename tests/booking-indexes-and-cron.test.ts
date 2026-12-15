@@ -4,22 +4,12 @@ import { isCronAuthorized } from "@/shared/http/is-cron-authorized";
 import { getPartnerDispatchSettings, clearPartnerDispatchSettingsCache } from "@/features/partners/lib/get-partner-dispatch-settings";
 import { Setting } from "@/features/settings/model";
 
-type BookingIndex = {
-  fields: Record<string, number>;
-  options?: { partialFilterExpression?: { availableForPartners?: boolean } };
-};
-
 describe("booking indexes", () => {
   it("covers driver, partner, status, and overflow marketplace queries", () => {
-    const indexes: BookingIndex[] = Booking.schema.indexes().map(
-      ([fields, options]: [
-        Record<string, number>,
-        { partialFilterExpression?: { availableForPartners?: boolean } },
-      ]) => ({
-        fields,
-        options,
-      }),
-    );
+    const indexes = Booking.schema.indexes().map(([fields, options]) => ({
+      fields,
+      options,
+    }));
     const keys = indexes.map((index) => Object.keys(index.fields).join(","));
 
     expect(keys).toContain("assignedDriver._id,status,date,time");

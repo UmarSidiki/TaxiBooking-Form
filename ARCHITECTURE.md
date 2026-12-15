@@ -34,11 +34,11 @@ Typical internals (omit empty layers):
 | `lib/` | Services, repos, jobs (no HTTP) |
 | `model/` | Mongoose schema + document type |
 | `schema/` | Zod I/O |
-| `email/` | Nodemailer templates for this domain |
+| `email/` | Domain email entry points using shared React Email rendering |
 | `context/` | React context for this domain |
 | `index.ts` | Optional **server** public surface only (never mix with `"use client"`) |
 
-Features: `auth`, `booking`, `payments`, `fleet`, `rides`, `partners`, `drivers`, `settings`, `form-builder`, `dashboard`, `reviews`.
+See [feature ownership](src/features/AGENTS.md) for the current module map.
 
 ### `src/shared/`
 
@@ -94,7 +94,8 @@ Money stays in major units in the app. Stripe amounts are integer cents only at 
 | shadcn primitive | `src/shared/ui/` |
 | `connectDB` usage | `@/shared/db` |
 | Copy | `messages/*.json` (all 8 locales) |
-| A test | `*.test.ts` next to the file under test |
+| A Vitest test | `tests/*.test.ts` or `tests/*.test.tsx` |
+| A browser test | `e2e/` |
 
 ## Naming
 

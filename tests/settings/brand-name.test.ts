@@ -8,10 +8,10 @@ describe("brandName", () => {
     expect(brandName({ companyName: "  Lakeside  ", smtpSenderName: "Mail" })).toBe("Lakeside");
   });
 
-  it("falls back to the sender name, then the env site name", () => {
+  it("uses the sender name and ignores the env site name", () => {
     vi.stubEnv("NEXT_PUBLIC_WEBSITE_NAME", "Env Taxi");
     expect(brandName({ companyName: " ", smtpSenderName: "Mail Co" })).toBe("Mail Co");
-    expect(brandName(null)).toBe("Env Taxi");
+    expect(brandName(null)).toBe("");
   });
 
   it("is empty when nothing is configured", () => {

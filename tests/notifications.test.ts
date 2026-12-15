@@ -138,6 +138,32 @@ describe("notification registry", () => {
     expect(captured?.idempotencyKeys?.[0]).toMatch(/^booking_confirmed:booking-1:/);
   });
 
+  it("sends cancellation email when WhatsApp delivery throws", async () => {
+    const event = "booking_cancelled";
+    await NotificationSetting.create([
+      { event, channel: "whatsapp", audience: "customer", enabled: true },
+      { event, channel: "email", audience: "customer", enabled: true },
+    ]);
+
+    const recipients: string[] = [];
+    const result = await notify(event, contextFor(event), {
+      linked: async () => true,
+      send: async () => { throw new Error("WhatsApp unavailable"); },
+      sendMail: async (mail) => {
+        recipients.push(mail.to);
+        return true;
+      },
+    });
+
+    expect(recipients).toEqual(["customer@example.com"]);
+    expect(result.ok).toBe(false);
+    expect(result.deliveries).toContainEqual({
+      channel: "email",
+      audience: "customer",
+      to: "customer@example.com",
+    });
+  });
+
   it("does not message a customer who has not opted in to WhatsApp", async () => {
     await NotificationSetting.create({
       event: "booking_cancelled",

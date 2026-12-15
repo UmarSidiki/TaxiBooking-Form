@@ -11,9 +11,6 @@ export async function sendEmail(
     return true;
   }
   try {
-    console.log("📧 Attempting to send email to:", mailOptions.to);
-    console.log("📧 Email subject:", mailOptions.subject);
-
     let smtpConfig: {
       host: string;
       port: number;
@@ -35,7 +32,6 @@ export async function sendEmail(
       };
     } else {
       console.error("⚠️ SMTP not configured in settings. Email was NOT sent.");
-      console.error("✉️ Intended recipient:", mailOptions.to);
       return false;
     }
 
@@ -57,15 +53,21 @@ export async function sendEmail(
       } : {
         rejectUnauthorized: shouldRejectUnauthorized,
       },
+    }, {
+      from: {
+        name: settings.smtpSenderName || "",
+        address: settings.smtpFrom || smtpConfig.user,
+      },
     });
 
-    const result = await transporter.sendMail(mailOptions);
-    console.log("📧 Email sent successfully:", result.messageId);
-    transporter.close();
-
-    return true;
+    try {
+      const result = await transporter.sendMail(mailOptions);
+      return result.accepted.length > 0;
+    } finally {
+      transporter.close();
+    }
   } catch (error) {
-    console.error("❌ Error sending email to", mailOptions.to, ":", error);
+    console.error("SMTP send failed:", error);
     return false;
   }
 }

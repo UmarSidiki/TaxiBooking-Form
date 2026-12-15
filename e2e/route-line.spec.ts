@@ -1,9 +1,5 @@
-import { mkdirSync } from "node:fs";
-import { join } from "node:path";
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import { signInAdmin } from "./helpers/sign-in";
-
-const SHOTS = "/workspace/shots";
 
 const WIDTHS = [320, 390, 768, 1440, 1920] as const;
 const MODES = ["light", "dark"] as const;
@@ -61,7 +57,7 @@ for (const width of WIDTHS) {
         test(`route rail ${width} ${mode} ${locale.path} ${stops} stops`, async ({
           browser,
           baseURL,
-        }) => {
+        }, testInfo) => {
           test.setTimeout(300_000);
           const mobile = width < 768;
           const context = await browser.newContext({
@@ -199,10 +195,8 @@ for (const width of WIDTHS) {
               await expect(wait).toHaveValue("15");
             }
 
-            mkdirSync(SHOTS, { recursive: true });
             await page.screenshot({
-              path: join(
-                SHOTS,
+              path: testInfo.outputPath(
                 `step1-built-route-${width}-${stops}stop-${mode}${locale.suffix}.png`,
               ),
               fullPage: true,

@@ -2,7 +2,9 @@
 
 This is a **taxi / chauffeur booking product**: public booking wizard, admin dashboard, driver portal, and partner portal in one Next.js app. It is **not** a multi-operator marketplace and **not** the Unified Services (taxi + cleaning) monorepo.
 
-Product behavior: `PRODUCT.md`. Visual tokens: `DESIGN.md` and `src/shared/style/globals.css`. Folder map and layer rules: `ARCHITECTURE.md`.
+Product behavior: `PRODUCT.md`. Visual tokens: `DESIGN.md` and `src/shared/style/globals.css`. Folder map and layer rules: `ARCHITECTURE.md`. Use `CONTEXT.md` for booking, dispatch, and settlement terminology.
+
+Read the nearest `AGENTS.md` together with its parent instructions before editing a folder. In the same change, update the applicable `AGENTS.md` whenever paths, ownership, entry points, invariants, commands, or verification requirements change. Add a folder-level `AGENTS.md` when new local guidance is needed.
 
 ## Stack (do not change unless asked)
 
@@ -13,25 +15,29 @@ Product behavior: `PRODUCT.md`. Visual tokens: `DESIGN.md` and `src/shared/style
 - **i18n**: next-intl. Locales: `en` `fr` `es` `de` `nl` `it` `ru` `ar`. Default `en`. Dictionaries in `messages/{locale}.json`. Request config: `src/shared/i18n/request.ts`.
 - **Payments**: Stripe PaymentIntents + MultiSafepay + cash. Finalize paid bookings through `src/features/payments/lib/finalize-paid-booking.ts`.
 - **Maps**: Google Maps (Places, Distance Matrix, JS API) in `src/features/booking/lib/maps/`
-- **Mail**: Nodemailer. Templates in `src/features/<domain>/email/`. SMTP helper: `src/features/settings/lib/email.ts` (settings in MongoDB, not hardcoded).
+- **Mail**: Nodemailer. Domain email entry points live in `src/features/<domain>/email/`. Shared rendering and React Email templates live in `src/features/emails/`. SMTP helper: `src/features/settings/lib/email.ts` (settings in MongoDB, not hardcoded).
 - **Validation**: Zod 4. Domain schemas in `src/features/<domain>/schema/`. Shared helpers in `src/shared/lib/validation.ts`.
 - Versions matter: Zod 4, Tailwind v4, Next 16, Mongoose 9, Stripe SDK 20, next-intl 4. Check installed APIs before coding from memory.
 
 ## Commands
 
-Package manager is **npm**.
+Package manager is **npm**. Keep `package-lock.json` in sync and verify dependency changes with `npm ci`. Production supports Node.js 20.19+. Use Node.js 22.12+, 24, or 26 for repository tests.
+
+Keep `sanitize-html` at 2.17.5 while maintaining Node.js 20 support. Later releases require Node.js 22.12+. The SWC override keeps the JavaScript package and its platform binaries on the same published version. Check platform availability before removing it.
 
 ```sh
 npm run dev      # next dev
 npm run lint     # eslint
 npm run build    # sync baked settings + next build
-npx tsc --noEmit # type-check (no test suite)
+npm run typecheck # tsc --noEmit
+npm test         # Vitest in tests/
+npm run test:e2e # Playwright
 ```
 
 ### Verification
 
 After UI or API changes: `npm run lint` and `npx tsc --noEmit`.
-After payments, auth, schema, or routing changes, also `npm run build` when feasible. There is no test suite — do not invent one unless asked.
+After payments, auth, schema, or routing changes, also `npm run build` when feasible. Run the relevant existing Vitest or Playwright coverage for changes in tested flows.
 
 ## Env gotchas
 
@@ -100,7 +106,8 @@ Do not move `src/app/**/page.tsx`, `layout.tsx`, `route.ts`, or `src/middleware.
 | shadcn primitive | `src/shared/ui/` |
 | `connectDB` | `@/shared/db` |
 | Copy | `messages/*.json` (all 8 locales together) |
-| A test | `*.test.ts` next to the file under test |
+| A Vitest test | `tests/*.test.ts` or `tests/*.test.tsx` |
+| A browser test | `e2e/` |
 
 Do not add `backend/`, Expo apps, Drizzle, Hono, or Better Auth. This repo is one Next.js deployment.
 

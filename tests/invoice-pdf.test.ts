@@ -1,4 +1,3 @@
-import { mkdirSync, writeFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { allocateInvoiceNumber } from "@/features/invoices/lib/allocate-invoice-number";
 import { buildInvoicePdf } from "@/features/invoices/lib/build-invoice-pdf";
@@ -36,8 +35,6 @@ describe("invoices", () => {
     expect(built?.pdf.subarray(0, 4).toString()).toBe("%PDF");
     expect(built!.pdf.length).toBeGreaterThan(20_000);
     expect(built?.payUrl).toContain("/pay/ride/");
-    mkdirSync("/workspace/shots", { recursive: true });
-    writeFileSync("/workspace/shots/m8-invoice-sample.pdf", built!.pdf);
     expect(invoiceCopy("ar").invoice).toBe("فاتورة");
     expect(invoiceLineLabel("night", "de")).toBe("Nachtzuschlag");
     expect(invoiceCopy("zz").invoice).toBe("Invoice");
@@ -69,8 +66,6 @@ describe("invoices", () => {
       enabled: true,
       templates: {},
     });
-    const preview = await buildInvoicePdf(ride.tripId);
-    writeFileSync("/workspace/shots/m8-invoice-en.pdf", preview!.pdf);
     const sent = await sendInvoiceNotice(ride.tripId, true);
     expect(sent.ok && sent.emailed).toBe(true);
     const mail = readQaMail().at(-1);

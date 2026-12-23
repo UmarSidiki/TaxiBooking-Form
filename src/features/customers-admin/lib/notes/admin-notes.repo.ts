@@ -50,7 +50,7 @@ export async function updateAdminNoteText(
   return AdminNote.findOneAndUpdate(
     { _id: noteId, deletedAt: null },
     { $set: { text } },
-    { new: true },
+    { returnDocument: "after" },
   ).lean<AdminNoteDoc | null>();
 }
 

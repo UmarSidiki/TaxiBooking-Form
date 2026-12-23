@@ -1,20 +1,16 @@
 import { MongoDBAdapter } from "@auth/mongodb-adapter"
 import type { NextAuthOptions } from "next-auth"
 import CredentialsProvider from "next-auth/providers/credentials"
-import { compare, hash } from "bcryptjs"
+import { compare } from "bcryptjs"
 
 import clientPromise from "@/shared/db/mongodb"
 import { connectDB } from "@/shared/db"
+import { bootstrapFirstAdmin } from "@/features/auth/lib/bootstrap-first-admin"
 import { authorizeDeskAccount } from "@/features/auth/lib/authorize-desk-account"
 import { assertLoginAllowed } from "@/features/auth/lib/login-throttle"
 import { User } from "@/features/auth/model"
 
 const DEFAULT_ROLE = "admin"
-
-/** First-admin bootstrap is opt-in so a fresh deploy cannot be claimed by anyone. */
-function firstAdminBootstrapEnabled() {
-  return process.env.ALLOW_FIRST_ADMIN_BOOTSTRAP === "true"
-}
 
 export const authOptions: NextAuthOptions = {
   adapter: MongoDBAdapter(clientPromise, {
@@ -33,6 +29,7 @@ export const authOptions: NextAuthOptions = {
       credentials: {
         email: { label: "Email", type: "email" },
         password: { label: "Password", type: "password" },
+        dashboardSetup: { label: "Dashboard setup", type: "hidden" },
       },
       async authorize(credentials, request) {
         if (!credentials?.email || !credentials?.password) {
@@ -44,7 +41,6 @@ export const authOptions: NextAuthOptions = {
 
         await connectDB()
 
-        const adminCount = await User.countDocuments({ role: { $in: ['admin', 'superadmin'] } })
         const existingUser = await User.findOne({ email }).select('+password')
 
         if (existingUser) {
@@ -75,17 +71,10 @@ export const authOptions: NextAuthOptions = {
         const deskUser = await authorizeDeskAccount(email, credentials.password)
         if (deskUser) return deskUser
 
-        if (adminCount === 0 && firstAdminBootstrapEnabled()) {
-          const hashedPassword = await hash(credentials.password, 10)
-
-          const newAdmin = await User.create({
-            email,
-            password: hashedPassword,
-            name: "Administrator",
-            role: "admin",
-            isActive: true,
-          })
-
+        const newAdmin = credentials.dashboardSetup === "true"
+          ? await bootstrapFirstAdmin(email, credentials.password)
+          : null
+        if (newAdmin) {
           return {
             id: newAdmin._id?.toString() ?? "",
             email,

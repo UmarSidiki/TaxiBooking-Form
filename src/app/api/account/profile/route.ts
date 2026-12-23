@@ -56,7 +56,7 @@ export async function PATCH(request: Request) {
   const doc = await CustomerProfile.findOneAndUpdate(
     { email: session.email },
     { $set: { email: session.email, ...update } },
-    { upsert: true, new: true },
+    { upsert: true, returnDocument: "after" },
   ).lean();
 
   const ipPrefix = auditIpPrefix(request);

@@ -24,7 +24,7 @@ export async function authenticateApiKey(header: string | null, limit = 60) {
   const hit = await ApiHit.findOneAndUpdate(
     { keyId: String(key._id), window },
     { $inc: { count: 1 } },
-    { upsert: true, new: true },
+    { upsert: true, returnDocument: "after" },
   );
   if ((hit?.count ?? 1) > limit) return { ok: false as const, status: 429 };
   return { ok: true as const, key };

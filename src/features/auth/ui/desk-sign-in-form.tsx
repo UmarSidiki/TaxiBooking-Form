@@ -12,6 +12,7 @@ export function DeskSignInForm() {
   return (
     <DeskCredentialsForm
       callbackUrl="/dashboard"
+      allowFirstAdminSetup
       title={t("title")}
       subtitle={t("subtitle")}
       cover={{

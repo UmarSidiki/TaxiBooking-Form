@@ -98,7 +98,7 @@ export async function confirmPhoneVerification(
   await CustomerProfile.findOneAndUpdate(
     { email },
     { $set: { email, verifiedPhone: row.phone, verifiedPhoneAt: new Date() } },
-    { upsert: true, new: true },
+    { upsert: true, returnDocument: "after" },
   );
   return { ok: true, phone: row.phone };
 }

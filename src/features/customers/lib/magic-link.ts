@@ -65,7 +65,7 @@ export async function consumeMagicLink(token: string) {
       expiresAt: { $gt: now },
     },
     { $set: { usedAt: now } },
-    { new: true },
+    { returnDocument: "after" },
   ).lean<{ emailLower: string } | null>();
   return row ? { emailLower: row.emailLower } : null;
 }

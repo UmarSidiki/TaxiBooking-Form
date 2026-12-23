@@ -116,7 +116,7 @@ export async function updateCampaignTemplate(
         version: (current.version ?? 1) + 1,
       },
     },
-    { new: true },
+    { returnDocument: "after" },
   ).lean<TemplateDoc | null>();
   return doc ? toView(doc) : null;
 }

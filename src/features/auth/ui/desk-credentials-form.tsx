@@ -14,6 +14,7 @@ import { DeskAuthShell } from "@/features/auth/ui/desk-auth-shell";
 
 export function DeskCredentialsForm({
   callbackUrl,
+  allowFirstAdminSetup = false,
   title,
   subtitle,
   cover,
@@ -21,6 +22,7 @@ export function DeskCredentialsForm({
   formWidthClass = "max-w-xs",
 }: {
   callbackUrl: string;
+  allowFirstAdminSetup?: boolean;
   title: string;
   subtitle: string;
   cover: { kicker: string; title: string; body: string };
@@ -48,6 +50,7 @@ export function DeskCredentialsForm({
       password,
       redirect: false as const,
       callbackUrl,
+      dashboardSetup: String(allowFirstAdminSetup),
     };
     let result = await signIn("credentials", options);
     const csrfRejected = (url: string | null | undefined) =>

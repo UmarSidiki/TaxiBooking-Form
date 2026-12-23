@@ -126,7 +126,7 @@ export async function updateCampaign(
   if (patch.throttle !== undefined) update.throttle = patch.throttle;
   if (patch.quietHours !== undefined) update.quietHours = patch.quietHours;
   if (Object.keys(update).length === 0) return getCampaign(id);
-  const doc = await Campaign.findByIdAndUpdate(id, { $set: update }, { new: true })
+  const doc = await Campaign.findByIdAndUpdate(id, { $set: update }, { returnDocument: "after" })
     .lean<CampaignDoc | null>();
   return doc ? toView(doc) : null;
 }
@@ -153,7 +153,7 @@ export async function scheduleCampaign(
         status: scheduledAt ? "scheduled" : "draft",
       },
     },
-    { new: true },
+    { returnDocument: "after" },
   ).lean<CampaignDoc | null>();
   return doc ? toView(doc) : null;
 }
@@ -164,7 +164,7 @@ export async function pauseCampaign(id: string): Promise<CampaignView | null> {
   const doc = await Campaign.findOneAndUpdate(
     { _id: id, status: { $in: ["scheduled", "sending"] } },
     { $set: { status: "paused" } },
-    { new: true },
+    { returnDocument: "after" },
   ).lean<CampaignDoc | null>();
   return doc ? toView(doc) : null;
 }
@@ -175,7 +175,7 @@ export async function resumeCampaign(id: string): Promise<CampaignView | null> {
   const doc = await Campaign.findOneAndUpdate(
     { _id: id, status: "paused" },
     { $set: { status: "scheduled" } },
-    { new: true },
+    { returnDocument: "after" },
   ).lean<CampaignDoc | null>();
   return doc ? toView(doc) : null;
 }
@@ -186,7 +186,7 @@ export async function cancelCampaign(id: string): Promise<CampaignView | null> {
   const doc = await Campaign.findOneAndUpdate(
     { _id: id, status: { $nin: ["done", "cancelled"] } },
     { $set: { status: "cancelled" } },
-    { new: true },
+    { returnDocument: "after" },
   ).lean<CampaignDoc | null>();
   return doc ? toView(doc) : null;
 }

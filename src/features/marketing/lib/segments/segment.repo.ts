@@ -84,7 +84,7 @@ export async function updateSegment(
   }
   if (Object.keys(update).length === 0) return getSegment(id);
 
-  const doc = await Segment.findByIdAndUpdate(id, { $set: update }, { new: true })
+  const doc = await Segment.findByIdAndUpdate(id, { $set: update }, { returnDocument: "after" })
     .lean<SegmentDoc | null>();
   return doc ? toView(doc) : null;
 }

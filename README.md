@@ -74,7 +74,8 @@ Any Node host that can run `npm run build` and `npm start` (or a Next.js platfor
 1. Set the same env vars as `.env.example` on the host (`MONGODB_URI`, `NEXTAUTH_SECRET`). The app origin is detected per request, so `NEXTAUTH_URL` is not needed.
 2. Configure Stripe / MultiSafepay webhook URLs to `/api/stripe-webhook` and `/api/multisafepay-webhook`.
 3. Schedule `/api/cron` (see below). Vercel’s free plan only allows the daily trigger in `vercel.json`.
-4. After first deploy, sign in as admin and fill Settings (SMTP, payment keys, maps bounds, tax).
+4. Keep a fresh deployment private until you create its first admin. Open `/en/dashboard/signin` and enter the email and password you want to use. The first valid dashboard sign-in creates the admin when the database has no admin or superadmin. Use a password of at least 8 characters and at most 72 UTF-8 bytes.
+5. Sign in with the same credentials on later visits. Fill Settings (SMTP, payment keys, maps bounds, tax).
 
 ## Hourly cron (cron-job.org)
 

@@ -27,7 +27,7 @@ export async function PUT(request: Request) {
   const parsed = pricingRuleWriteSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "invalid_body" }, { status: 400 });
   await connectDB();
-  const rule = await PricingRule.findOneAndUpdate({}, parsed.data, { upsert: true, new: true });
+  const rule = await PricingRule.findOneAndUpdate({}, parsed.data, { upsert: true, returnDocument: "after" });
   return NextResponse.json({ rule });
 }
 
@@ -45,7 +45,7 @@ export async function POST(request: Request) {
       code: parsed.data.code.toUpperCase(),
       expiresAt: parsed.data.expiresAt ? new Date(parsed.data.expiresAt) : null,
     },
-    { upsert: true, new: true },
+    { upsert: true, returnDocument: "after" },
   );
   clearPromoAvailabilityCache();
   return NextResponse.json({ promo });
@@ -60,7 +60,7 @@ export async function PATCH(request: Request) {
   const promo = await PromoCode.findByIdAndUpdate(
     parsed.data.id,
     { active: parsed.data.active },
-    { new: true },
+    { returnDocument: "after" },
   );
   if (!promo) return NextResponse.json({ error: "not_found" }, { status: 404 });
   clearPromoAvailabilityCache();

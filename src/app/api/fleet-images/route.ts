@@ -5,27 +5,16 @@ import { jsonError } from "@/shared/http/json-error";
 
 export async function GET() {
   try {
-    // Prefer a dedicated `public/fleet` folder if it exists, otherwise read the public root
     const fleetDir = path.join(process.cwd(), "public", "fleet");
-    let dirToRead = "";
-
-    if (fs.existsSync(fleetDir) && fs.statSync(fleetDir).isDirectory()) {
-      dirToRead = fleetDir;
-    } else {
-      dirToRead = path.join(process.cwd(), "public");
-    }
-
-    const files = fs.readdirSync(dirToRead);
+    const hasFleetDir = fs.statSync(fleetDir, { throwIfNoEntry: false })?.isDirectory();
+    const files = hasFleetDir
+      ? fs.readdirSync(path.join(process.cwd(), "public", "fleet"))
+      : fs.readdirSync(path.join(process.cwd(), "public"));
+    const prefix = hasFleetDir ? "/fleet/" : "/";
 
     const images = files
-      .filter((f) => /\.(png|jpe?g|webp|gif)$/i.test(f))
-      .map((f) => {
-        // If we read from public/fleet, include the folder in the public path
-        if (dirToRead.endsWith("/fleet") || dirToRead.endsWith("\\fleet")) {
-          return `/fleet/${f}`;
-        }
-        return `/${f}`;
-      });
+      .filter((file) => /\.(png|jpe?g|webp|gif)$/i.test(file))
+      .map((file) => prefix + file);
 
     return NextResponse.json({ success: true, data: images });
   } catch (error) {

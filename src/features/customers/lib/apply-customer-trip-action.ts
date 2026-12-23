@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import { Booking, type IBooking, RefundRequest } from "@/features/booking/model";
+import { MODIFIABLE_STATUSES, updateModifiableTrip } from "@/features/customers/lib/update-modifiable-trip";
 import { changeAllowed } from "@/features/customers/lib/customer-rides";
 import { repriceCustomerTrip } from "@/features/customers/lib/reprice-customer-trip";
 import { zonedRideInstant } from "@/features/booking/lib/send-pickup-reminders";
@@ -35,7 +36,6 @@ export type CustomerTripActionResult =
     }
   | { ok: false; status: number; error: string; reason?: string };
 
-const MODIFIABLE_STATUSES = ["requested", "awaiting_payment", "upcoming"];
 const CANCELED_STATUSES = ["canceled", "cancelled"];
 const PENDING_STATUSES = ["requested", "awaiting_payment"];
 
@@ -258,10 +258,11 @@ async function cancelTrip(
   if (booking.partnerPayoutAmount != null) booking.partnerPayoutAmount = 0;
   if (booking.partnerMarginAmount != null) booking.partnerMarginAmount = 0;
 
-  const currentVersion = (booking as any).__v;
+  const currentVersion = booking.get("__v") as number | undefined;
 
-  const updated = await Booking.findOneAndUpdate(
-    { _id: booking._id, status: { $in: MODIFIABLE_STATUSES }, __v: currentVersion },
+  const updated = await updateModifiableTrip(
+    booking._id,
+    currentVersion,
     {
       $set: {
         status: "canceled",
@@ -276,7 +277,6 @@ async function cancelTrip(
       $unset: { paymentTokenHash: 1, pendingChange: 1 },
       $inc: { __v: 1 },
     },
-    { new: true },
   );
 
   if (!updated) {
@@ -488,7 +488,7 @@ async function changeTrip(
     booking.pendingChange = undefined;
   }
 
-  const currentVersion = (booking as any).__v;
+  const currentVersion = booking.get("__v") as number | undefined;
 
   if (isCard && newCents > netPaid) {
     // DO NOT apply change; store pendingChange + pay link for exactly the diff.
@@ -506,8 +506,9 @@ async function changeTrip(
       createdAt: new Date(),
     };
 
-    const updated = await Booking.findOneAndUpdate(
-      { _id: booking._id, status: { $in: MODIFIABLE_STATUSES }, __v: currentVersion },
+    const updated = await updateModifiableTrip(
+      booking._id,
+      currentVersion,
       {
         $set: {
           paymentTokenHash: hash,
@@ -520,7 +521,6 @@ async function changeTrip(
         },
         $inc: { __v: 1 },
       },
-      { new: true },
     );
 
     if (!updated) {
@@ -613,10 +613,10 @@ async function changeTrip(
     updatePayload.$unset = { pendingChange: 1, paymentTokenHash: 1 };
   }
 
-  const updated = await Booking.findOneAndUpdate(
-    { _id: booking._id, status: { $in: MODIFIABLE_STATUSES }, __v: currentVersion },
+  const updated = await updateModifiableTrip(
+    booking._id,
+    currentVersion,
     updatePayload,
-    { new: true },
   );
 
   if (!updated) {

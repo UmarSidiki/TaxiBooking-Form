@@ -16,13 +16,13 @@ export async function allocateInvoiceNumber(bookingId: string) {
   const counter = await InvoiceCounter.findOneAndUpdate(
     { _id: "invoice" },
     { $inc: { seq: 1 } },
-    { upsert: true, new: true },
+    { upsert: true, returnDocument: "after" },
   );
   const invoiceNumber = formatInvoiceNumber(counter.seq ?? 1);
   const claimed = await Booking.findOneAndUpdate(
     { _id: bookingId, invoiceNumber: { $in: [null, undefined] } },
     { $set: { invoiceNumber } },
-    { new: true },
+    { returnDocument: "after" },
   );
   if (claimed?.invoiceNumber) return claimed.invoiceNumber as string;
   const winner = await Booking.findById(bookingId).select("invoiceNumber");

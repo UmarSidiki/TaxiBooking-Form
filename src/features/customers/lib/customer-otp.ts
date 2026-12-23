@@ -103,7 +103,7 @@ export async function verifyCustomerOtp(emailRaw: string, code: string) {
   const row = await CustomerOtp.findOneAndUpdate(
     { _id: latest._id, consumedAt: null, attempts: { $lt: MAX_ATTEMPTS } },
     { $inc: { attempts: 1 } },
-    { new: true },
+    { returnDocument: "after" },
   );
   if (!row || typeof row.codeHash !== "string") {
     return { ok: false as const, error: "rate_limited" };
@@ -115,7 +115,7 @@ export async function verifyCustomerOtp(emailRaw: string, code: string) {
   const consumed = await CustomerOtp.findOneAndUpdate(
     { _id: row._id, consumedAt: null },
     { $set: { consumedAt: new Date() } },
-    { new: true },
+    { returnDocument: "after" },
   );
   if (!consumed) return { ok: false as const, error: "invalid_code" };
 

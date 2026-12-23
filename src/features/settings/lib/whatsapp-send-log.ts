@@ -82,7 +82,7 @@ export async function claimWhatsAppSend(input: {
         $set: { status: "queued", error: "stale_queued", createdAt: now },
         $inc: { attempts: 1 },
       },
-      { new: true, projection: { _id: 1 } },
+      { returnDocument: "after", projection: { _id: 1 } },
     ).lean();
     if (reclaimed) return { claimed: true };
     const previous = await WhatsAppSendLog.findOne({

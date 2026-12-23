@@ -30,7 +30,7 @@ export async function mongoWindowLimit(key: string, limit: number) {
   const hit = await RateWindow.findOneAndUpdate(
     { key, window },
     { $inc: { count: 1 } },
-    { upsert: true, new: true },
+    { upsert: true, returnDocument: "after" },
   );
   if ((hit?.count ?? 1) > limit) return { ok: false as const, retryAfter: 60 };
   return { ok: true as const, retryAfter: 0 };
